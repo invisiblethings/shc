@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SY55 Менаџер</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--ink:#1c2230;--muted:#667085;--line:#e2e5ea;--accent:#1f6feb;--accent-ink:#fff;--ok:#16803c;--warn:#a86200;--bad:#c62828;--chip:#eef2f8;--sel:#e8f0fe}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#131926;color:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
+header .sub{color:#9aa4b2;font-size:12px}
+.conn{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.conn select,.conn button{height:32px}
+.dot{width:10px;height:10px;border-radius:50%;background:#7c8594;display:inline-block;flex:none}
+.dot.on{background:#3fb950}.dot.busy{background:#e3b341}
+#connText{font-size:13px;color:#d0d6df;min-width:120px}
+.layout{display:flex;min-height:calc(100vh - 52px)}
+nav{width:210px;flex:none;background:#fff;border-right:1px solid var(--line);padding:10px 8px}
+nav button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:7px;font:inherit;color:inherit;cursor:pointer}
+nav button:hover{background:#f3f5f8}
+nav button.active{background:var(--chip);font-weight:650}
+nav .lang{margin-top:18px;padding:0 12px;color:var(--muted);font-size:12px}
+main{flex:1;padding:18px 22px;min-width:0}
+section{display:none}section.active{display:block}
+h2{font-size:19px;margin:2px 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px}
+.card p.hint,.hint{color:var(--muted);font-size:12.5px;margin:4px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.grid .card{margin-bottom:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid #cfd4dc;border-radius:6px;padding:6px 8px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #b6cff8;border-color:var(--accent)}
+input[type=number]{width:120px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid #cfd4dc;background:#fff;color:var(--ink);padding:6px 13px;border-radius:6px;height:32px;white-space:nowrap}
+.btn:hover:not(:disabled){background:#f3f5f8}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover:not(:disabled){background:#1a5fd0}
+.btn.danger{color:var(--bad);border-color:#efb7b7}
+.btn.danger.solid{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.kv div:nth-child(odd){color:var(--muted)}
+.big{font-size:24px;font-weight:650}
+.muted{color:var(--muted)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flag{padding:3px 9px;border-radius:20px;font-size:12px;background:var(--chip)}
+.flag.bad{background:#fde8e8;color:var(--bad)}.flag.warn{background:#fff3dc;color:var(--warn)}.flag.ok{background:#e4f5ea;color:var(--ok)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfc;position:sticky;top:0;cursor:pointer;user-select:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.st-new td{background:#eefbf1}tr.st-changed td{background:#fff8e6}tr.st-deleted td{background:#fdeeee;text-decoration:line-through;color:#9a6b6b}
+tbody tr:hover td{background:#f5f8ff}
+tbody tr{cursor:pointer}
+.tablewrap{max-height:calc(100vh - 290px);overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.toolbar .spacer{flex:1}
+.badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--bad);color:#fff;font-size:11.5px;text-align:center;line-height:18px}
+.pill{font-size:11.5px;padding:1px 7px;border-radius:9px;background:var(--chip)}
+pre,textarea.mono,.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12.5px}
+pre.paper{background:#fffef8;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:60vh;overflow:auto;white-space:pre-wrap}
+#log{height:52vh;overflow:auto;background:#0f1420;color:#cdd6e3;border-radius:8px;padding:10px;white-space:pre-wrap;margin:0}
+#log .tx{color:#7cc4ff}#log .rx{color:#a6e3a1}#log .er{color:#ff8a80}#log .in{color:#e0c27a}
+.progress{height:8px;background:#e6e9ef;border-radius:5px;overflow:hidden;flex:1;min-width:140px}
+.progress>div{height:100%;width:0;background:var(--accent);transition:width .15s}
+.toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast div{background:#1c2230;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:420px}
+.toast div.bad{background:var(--bad)}.toast div.ok{background:var(--ok)}
+dialog{border:0;border-radius:12px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(680px,94vw)}
+dialog::backdrop{background:rgba(15,20,32,.45)}
+dialog .head{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:650}
+dialog .body{padding:14px 18px}
+dialog .foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fgrid .wide{grid-column:span 3}
+.fgrid input,.fgrid select{width:100%}
+.notice{background:#fff7e6;border:1px solid #f3d49b;padding:10px 12px;border-radius:8px;margin-bottom:14px}
+.notice.info{background:#eef5ff;border-color:#c6dafc}
+.demo-banner{background:#7c3aed;color:#fff;text-align:center;padding:4px;font-size:12.5px;display:none}
+body.demo .demo-banner{display:block}
+.disabled-when-off{transition:opacity .2s}
+body:not(.connected) .needs-conn{opacity:.5;pointer-events:none}
+@media (max-width:820px){.layout{flex-direction:column}nav{width:auto;display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}nav button{width:auto}nav .lang{display:none}.fgrid{grid-template-columns:1fr 1fr}.fgrid .wide{grid-column:span 2}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-t="appTitle">SY55 Менаџер</h1>
+    <div class="sub" data-t="appSub">Управување со фискална каса Accent Synergy SY55 / SY250</div>
+  </div>
+  <div class="conn">
+    <span class="dot" id="connDot"></span><span id="connText" data-t="disconnected">Не е поврзано</span>
+    <select id="baud" title="Baud rate">
+      <option value="auto" data-t="baudAuto">Брзина: автоматски</option>
+      <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option>
+    </select>
+    <button class="btn primary" id="btnConnect" data-t="connect">Поврзи</button>
+    <button class="btn" id="btnDemo" data-t="demo">Демо</button>
+    <button class="btn" id="btnDisconnect" data-t="disconnect" style="display:none">Исклучи</button>
+  </div>
+</header>
+<div class="demo-banner" data-t="demoBanner">ДЕМО РЕЖИМ: симулирана каса, ништо не се праќа до вистински уред.</div>
+<div class="layout">
+  <nav id="nav">
+    <button data-sec="dash" class="active">📊 <span data-t="navDash">Табла</span></button>
+    <button data-sec="items">🏷️ <span data-t="navItems">Артикли</span> <span class="badge" id="pendingBadge" style="display:none">0</span></button>
+    <button data-sec="reports">🧾 <span data-t="navReports">Извештаи</span></button>
+    <button data-sec="cash">💵 <span data-t="navCash">Готовина</span></button>
+    <button data-sec="ej">📜 <span data-t="navEj">Електронски журнал</span></button>
+    <button data-sec="log">🛠️ <span data-t="navLog">Комуникација</span></button>
+    <div class="lang"><span data-t="language">Јазик</span>:
+      <select id="lang"><option value="mk">Македонски</option><option value="en">English</option></select>
+    </div>
+  </nav>
+  <main>
+    <!-- DASHBOARD -->
+    <section id="sec-dash" class="active">
+      <div class="notice info" id="noSerial" style="display:none" data-t="noSerial">Овој прелистувач не поддржува сериски порти. Отворете ја страницата во Google Chrome или Microsoft Edge.</div>
+      <div class="notice info" id="howto">
+        <b data-t="howTitle">Како да се поврзете</b>
+        <ol style="margin:6px 0 0 18px;padding:0">
+          <li data-t="how1">Поврзете ја касата со компјутерот со сериски кабел (или USB‑RS232 адаптер со инсталиран драјвер).</li>
+          <li data-t="how2">Касата нека биде во главното мени (не во средина на сметка).</li>
+          <li data-t="how3">Кликнете „Поврзи“ и изберете ја COM портата. Брзината се пронаоѓа автоматски.</li>
+          <li data-t="how4">Немате каса при рака? Кликнете „Демо“ за да ја пробате програмата.</li>
+        </ol>
+      </div>
+      <div class="grid needs-conn">
+        <div class="card">
+          <h3 data-t="device">Уред</h3>
+          <div class="kv" id="devInfo"><div data-t="model">Модел</div><div>–</div></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="btnRefresh" data-t="refresh">Освежи</button></div>
+        </div>
+        <div class="card">
+          <h3 data-t="clock">Датум и време</h3>
+          <div class="kv">
+            <div data-t="tillTime">На касата</div><div id="tillTime" style="font-size:18px;font-weight:650">–</div>
+            <div data-t="pcTime">На компјутерот</div><div id="pcTime">–</div>
+            <div data-t="difference">Разлика</div><div id="timeDiff">–</div>
+          </div>
+          <div class="row" style="margin-top:10px"><button class="btn primary" id="btnSyncTime" data-t="syncTime">Постави време од компјутер</button></div>
+          <p class="hint" data-t="syncHint">Касата обично дозволува промена на времето само по дневен (Z) извештај.</p>
+        </div>
+        <div class="card">
+          <h3 data-t="status">Состојба</h3>
+          <div class="flags" id="statusFlags"><span class="flag">–</span></div>
+        </div>
+        <div class="card">
+          <h3 data-t="lastZ">Последен дневен извештај</h3>
+          <div class="kv" id="lastZ"><div>–</div><div></div></div>
+        </div>
+      </div>
+      <div class="card" id="salesCard" style="margin-top:14px">
+        <h3 data-t="topSellers">Најпродавани артикли</h3>
+        <p class="hint" data-t="topHint">Според броителите на касата (промет и продадена количина по артикл). Прво вчитајте ги артиклите.</p>
+        <div id="topSellers" class="muted">–</div>
+      </div>
+    </section>
+
+    <!-- ITEMS -->
+    <section id="sec-items">
+      <h2 data-t="navItems">Артикли</h2>
+      <div class="toolbar">
+        <button class="btn primary needs-conn" id="btnReadItems" data-t="readItems">Вчитај од каса</button>
+        <button class="btn primary needs-conn" id="btnWriteItems" data-t="writeItems">Запиши промени во каса</button>
+        <button class="btn" id="btnAddItem" data-t="addItem">+ Нов артикл</button>
+        <span class="spacer"></span>
+        <input id="itemSearch" type="search" placeholder="Пребарај…" data-tp="search" style="width:220px">
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="btnImport" data-t="importCsv">Увези CSV / Excel</button>
+        <button class="btn" id="btnExport" data-t="exportCsv">Извези CSV</button>
+        <span class="muted" data-t="selected">Избрани</span>: <b id="selCount">0</b>
+        <button class="btn" id="btnBulkPrice" data-t="bulkPrice">Промени цена %</button>
+        <button class="btn" id="btnBulkVat" data-t="bulkVat">Постави ДДВ</button>
+        <button class="btn danger" id="btnBulkDelete" data-t="bulkDelete">Избриши</button>
+        <button class="btn" id="btnUndo" data-t="undoChanges">Откажи ги промените</button>
+        <input type="file" id="fileImport" accept=".csv,.txt,.tsv" style="display:none">
+      </div>
+      <div class="row" id="itemsProgressRow" style="display:none"><div class="progress"><div id="itemsProgress"></div></div><span id="itemsProgressText" class="muted"></span><button class="btn" id="btnCancelItems" data-t="cancel">Откажи</button></div>
+      <div class="tablewrap">
+        <table id="itemsTable">
+          <thead><tr>
+            <th style="width:28px"><input type="checkbox" id="selAll"></th>
+            <th data-sort="plu" class="num" data-t="plu">Шифра</th>
+            <th data-sort="name" data-t="name">Име</th>
+            <th data-sort="price" class="num" data-t="price">Цена</th>
+            <th data-sort="tax" data-t="vat">ДДВ</th>
+            <th data-sort="ptype" data-t="mkProduct">МК произв.</th>
+            <th data-sort="bar1" data-t="barcode">Баркод</th>
+            <th data-sort="stock" class="num" data-t="stock">Залиха</th>
+            <th data-sort="sold" class="num" data-t="soldQty">Продадено</th>
+            <th data-sort="turnover" class="num" data-t="turnover">Промет</th>
+            <th data-t="state">Статус</th>
+          </tr></thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+      <p class="hint"><span id="itemsCount">0</span> · <span data-t="itemsHint">Кликнете на ред за измена. Промените се чуваат на овој компјутер додека не ги запишете во касата.</span></p>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="sec-reports">
+      <h2 data-t="navReports">Извештаи</h2>
+      <div class="grid needs-conn">
+        <div class="card">
+          <h3 data-t="dailyReports">Дневни извештаи</h3>
+          <p class="hint" data-t="xHint">X извештај: контролен преглед, може повеќе пати дневно.</p>
+          <div class="row"><button class="btn primary" id="btnX" data-t="xReport">Печати X извештај</button></div>
+          <p class="hint" data-t="zHint">Z извештај: дневно затворање. Само еднаш дневно, на крај на работниот ден.</p>
+          <div class="row"><button class="btn danger solid" id="btnZ" data-t="zReport">Печати Z извештај (затворање)</button></div>
+        </div>
+        <div class="card">
+          <h3 data-t="itemReports">Извештаи за артикли</h3>
+          <div class="row"><button class="btn" id="btnItemsSales" data-t="itemsSalesRep">Продажба по артикли</button></div>
+          <div class="row"><button class="btn" id="btnItemsQty" data-t="itemsQtyRep">Количини по артикли</button></div>
+        </div>
+        <div class="card">
+          <h3 data-t="periodic">Периодичен извештај (фискална меморија)</h3>
+          <div class="row">
+            <label class="f"><span data-t="from">Од</span><input type="date" id="fmFrom"></label>
+            <label class="f"><span data-t="to">До</span><input type="date" id="fmTo"></label>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="btnFmDateShort" data-t="short">Краток</button>
+            <button class="btn" id="btnFmDateDetail" data-t="detailed">Детален</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 data-t="byZ">Извештај по број на Z</h3>
+          <div class="row">
+            <label class="f"><span data-t="fromZ">Од Z бр.</span><input type="number" id="zFrom" min="1" value="1"></label>
+            <label class="f"><span data-t="toZ">До Z бр.</span><input type="number" id="zTo" min="1" value="1"></label>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="btnFmNumShort" data-t="short">Краток</button>
+            <button class="btn" id="btnFmNumDetail" data-t="detailed">Детален</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="reportResultCard" style="margin-top:14px;display:none">
+        <h3 id="reportResultTitle"></h3>
+        <div id="reportResult"></div>
+      </div>
+    </section>
+
+    <!-- CASH -->
+    <section id="sec-cash">
+      <h2 data-t="navCash">Готовина</h2>
+      <div class="grid needs-conn">
+        <div class="card">
+          <h3 data-t="cashInOut">Внес / износ на готовина</h3>
+          <p class="hint" data-t="cashHint">Евидентира служебен внес (пр. кусур на почеток на ден) или износ на пари од касата.</p>
+          <div class="row">
+            <label class="f"><span data-t="amount">Износ (ден.)</span><input type="number" id="cashAmount" min="0" step="0.01" placeholder="0.00"></label>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="btnCashIn" data-t="cashIn">Внес</button>
+            <button class="btn" id="btnCashOut" data-t="cashOut">Износ</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 data-t="drawerState">Состојба на фиока</h3>
+          <div class="kv" id="cashState"><div data-t="cashSum">Готовина во каса</div><div class="big">–</div></div>
+          <p class="hint" data-t="cashStateHint">Се ажурира по секој внес/износ.</p>
+        </div>
+        <div class="card">
+          <h3 data-t="drawer">Фиока</h3>
+          <div class="row"><button class="btn" id="btnDrawer" data-t="openDrawer">Отвори фиока</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EJ -->
+    <section id="sec-ej">
+      <h2 data-t="navEj">Електронски журнал</h2>
+      <div class="card needs-conn">
+        <p class="hint" data-t="ejHint">Чита копии од издадените сметки и дневни извештаи зачувани на SD картичката на касата.</p>
+        <div class="row">
+          <label class="f"><span data-t="from">Од</span><input type="datetime-local" id="ejFrom"></label>
+          <label class="f"><span data-t="to">До</span><input type="datetime-local" id="ejTo"></label>
+          <label class="f"><span data-t="docType">Тип</span>
+            <select id="ejType"><option value="0" data-t="docReceipts">Сите документи</option><option value="1" data-t="docZ">Дневни извештаи (Z)</option></select>
+          </label>
+          <button class="btn primary" id="btnEjRead" data-t="readEj" style="align-self:flex-end">Читај</button>
+        </div>
+        <div class="row">
+          <label class="f"><span data-t="docNumber">или документ бр.</span><input type="number" id="ejDoc" min="1"></label>
+          <button class="btn" id="btnEjDoc" data-t="readDoc" style="align-self:flex-end">Читај документ</button>
+          <span class="spacer"></span>
+        </div>
+        <div class="row" id="ejProgressRow" style="display:none"><div class="progress"><div id="ejProgress"></div></div><span id="ejProgressText" class="muted"></span><button class="btn" id="btnCancelEj" data-t="cancel">Откажи</button></div>
+      </div>
+      <div class="card">
+        <div class="toolbar"><h3 style="margin:0" data-t="ejContent">Содржина</h3><span class="spacer"></span><button class="btn" id="btnEjSave" data-t="saveTxt">Зачувај .txt</button></div>
+        <pre class="paper" id="ejText"></pre>
+      </div>
+    </section>
+
+    <!-- LOG -->
+    <section id="sec-log">
+      <h2 data-t="navLog">Комуникација</h2>
+      <div class="card">
+        <div class="toolbar">
+          <label><input type="checkbox" id="logHex" checked> <span data-t="showBytes">Прикажи бајти</span></label>
+          <span class="spacer"></span>
+          <button class="btn" id="btnLogSave" data-t="saveLog">Зачувај дневник</button>
+          <button class="btn" id="btnLogClear" data-t="clear">Исчисти</button>
+        </div>
+        <pre id="log"></pre>
+      </div>
+      <div class="card needs-conn">
+        <h3 data-t="advanced">Напредно: рачна команда</h3>
+        <p class="hint" data-t="advHint">За сервис и тестирање. Параметрите се одвојуваат со \t (таб). Внимавајте: некои команди се фискални.</p>
+        <div class="row">
+          <label class="f"><span data-t="cmdNo">Команда (бр.)</span><input type="number" id="rawCmd" min="32" max="255" value="74"></label>
+          <label class="f" style="flex:1"><span data-t="params">Параметри</span><input id="rawData" style="width:100%" placeholder="I\t"></label>
+          <button class="btn" id="btnRaw" data-t="send" style="align-self:flex-end">Испрати</button>
+        </div>
+        <pre class="paper mono" id="rawOut" style="max-height:160px"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="itemDlg">
+  <form method="dialog">
+    <div class="head" id="itemDlgTitle">Артикл</div>
+    <div class="body">
+      <div class="fgrid">
+        <label class="f"><span data-t="plu">Шифра</span><input id="f_plu" type="number" min="1" max="100000" required></label>
+        <label class="f" style="grid-column:span 2"><span><span data-t="name">Име</span> <span class="muted" id="nameLen"></span></span><input id="f_name" maxlength="32" required></label>
+        <label class="f"><span data-t="price">Цена</span><input id="f_price" type="number" min="0" step="0.01" required></label>
+        <label class="f"><span data-t="vat">ДДВ</span><select id="f_tax"></select></label>
+        <label class="f"><span data-t="origin">Потекло</span><select id="f_ptype"><option value="0" data-t="notMk">Немакедонски производ</option><option value="3" data-t="isMk">Македонски производ</option></select></label>
+        <label class="f"><span data-t="stock">Залиха</span><input id="f_stock" type="number" step="0.01"></label>
+        <label class="f"><span data-t="dept">Оддел (штанд)</span><input id="f_dep" type="number" min="1" max="99"></label>
+        <label class="f"><span data-t="group">Група</span><input id="f_grp" type="number" min="1" max="99"></label>
+        <label class="f"><span data-t="barcode">Баркод</span> 1<input id="f_b1"></label>
+        <label class="f"><span data-t="barcode">Баркод</span> 2<input id="f_b2"></label>
+        <label class="f"><span data-t="barcode">Баркод</span> 3<input id="f_b3"></label>
+        <label class="f"><span data-t="barcode">Баркод</span> 4<input id="f_b4"></label>
+      </div>
+      <p class="hint" data-t="itemDlgHint">Името се запишува со големи букви (до 32 знаци). Цената и потеклото мора да се совпаѓаат со вашата евиденција.</p>
+      <p class="bad" id="itemErr"></p>
+    </div>
+    <div class="foot">
+      <button class="btn danger" id="f_delete" type="button" data-t="delete">Избриши</button>
+      <span style="flex:1"></span>
+      <button class="btn" type="button" id="f_cancel" data-t="cancel">Откажи</button>
+      <button class="btn primary" id="f_save" value="save" data-t="save">Зачувај</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   SY55 Manager: management tool for Accent Synergy SY55/SY250 fiscal
+   cash registers over RS-232 using the Web Serial API (Chrome / Edge).
+   Protocol: framed, binary-checksummed, tab-separated text commands in
+   Windows-1251, as used by Accent's own "Ecr" utility.
+   ===================================================================== */
+
+/* ---------------- i18n ---------------- */
+const I18N = {
+  en: {
+    appTitle:"SY55 Manager", appSub:"Management tool for Accent Synergy SY55 / SY250 cash registers",
+    disconnected:"Not connected", connect:"Connect", demo:"Demo", disconnect:"Disconnect", baudAuto:"Speed: auto",
+    demoBanner:"DEMO MODE: simulated cash register, nothing is sent to a real device.",
+    navDash:"Dashboard", navItems:"Items", navReports:"Reports", navCash:"Cash", navEj:"Electronic journal", navLog:"Communication", language:"Language",
+    noSerial:"This browser does not support serial ports. Open this page in Google Chrome or Microsoft Edge.",
+    howTitle:"How to connect", how1:"Connect the cash register to the PC with a serial cable (or a USB‑RS232 adapter with its driver installed).",
+    how2:"Leave the cash register on its main menu (not in the middle of a sale).", how3:"Click “Connect” and choose the COM port. The speed is detected automatically.",
+    how4:"No cash register at hand? Click “Demo” to try the program.",
+    device:"Device", model:"Model", refresh:"Refresh", clock:"Date and time", tillTime:"Cash register", pcTime:"This PC", difference:"Difference",
+    syncTime:"Set time from PC", syncHint:"The cash register usually allows a time change only after a daily (Z) report.",
+    status:"Status", lastZ:"Last daily report", topSellers:"Best-selling items",
+    topHint:"From the cash register's counters (turnover and sold quantity per item). Read the items first.",
+    readItems:"Read from cash register", writeItems:"Write changes to cash register", addItem:"+ New item", search:"Search…",
+    importCsv:"Import CSV / Excel", exportCsv:"Export CSV", selected:"Selected", bulkPrice:"Change price %", bulkVat:"Set VAT", bulkDelete:"Delete", undoChanges:"Discard changes",
+    cancel:"Cancel", plu:"Code", name:"Name", price:"Price", vat:"VAT", mkProduct:"MK product", barcode:"Barcode", stock:"Stock", soldQty:"Sold", turnover:"Turnover", state:"State",
+    itemsHint:"Click a row to edit. Changes are kept on this PC until you write them to the cash register.",
+    dailyReports:"Daily reports", xHint:"X report: a check of the day's totals, can be printed many times a day.", xReport:"Print X report",
+    zHint:"Z report: daily closing. Only once a day, at the end of the working day.", zReport:"Print Z report (closing)",
+    itemReports:"Item reports", itemsSalesRep:"Sales by item", itemsQtyRep:"Quantities by item",
+    periodic:"Periodic report (fiscal memory)", from:"From", to:"To", short:"Short", detailed:"Detailed", byZ:"Report by Z number", fromZ:"From Z no.", toZ:"To Z no.",
+    cashInOut:"Cash in / cash out", cashHint:"Records a service cash-in (e.g. change at the start of the day) or taking money out of the drawer.",
+    amount:"Amount (MKD)", cashIn:"Cash in", cashOut:"Cash out", drawerState:"Drawer status", cashSum:"Cash in drawer", cashStateHint:"Updated after each cash in / out.",
+    drawer:"Drawer", openDrawer:"Open drawer",
+    ejHint:"Reads copies of issued receipts and daily reports stored on the cash register's SD card.", docType:"Type", docReceipts:"All documents", docZ:"Daily reports (Z)",
+    readEj:"Read", docNumber:"or document no.", readDoc:"Read document", ejContent:"Content", saveTxt:"Save .txt",
+    showBytes:"Show bytes", saveLog:"Save log", clear:"Clear", advanced:"Advanced: manual command",
+    advHint:"For service and testing. Separate parameters with \\t (tab). Careful: some commands are fiscal.", cmdNo:"Command (no.)", params:"Parameters", send:"Send",
+    origin:"Origin", notMk:"Not a Macedonian product", isMk:"Macedonian product", dept:"Department", group:"Group",
+    itemDlgHint:"The name is stored in capital letters (up to 32 characters). Price and origin must match your records.",
+    delete:"Delete", save:"Save", newItem:"New item", editItem:"Edit item",
+    stNew:"new", stChanged:"changed", stDeleted:"to delete", stSynced:"",
+    connecting:"Connecting…", connectedTo:"Connected", trying:"Trying {0} baud…", notFound:"No answer from the cash register. Check the cable, the COM port and that the cash register is on its main menu.",
+    portBusy:"The port could not be opened. Close other programs that use it (e.g. Accent Ecr) and try again.",
+    unsaved:"There are {0} unsaved changes. Reading from the cash register will discard them. Continue?",
+    readingItems:"Reading items… {0}", readDone:"Read {0} items.", writing:"Writing {0} / {1}", writeDone:"Done: {0} written, {1} failed.", nothingToWrite:"No changes to write.",
+    confirmWrite:"Write {0} changes to the cash register?\n\nNew/changed: {1}\nDelete: {2}",
+    confirmZ:"Print the Z report (daily closing)?\n\nDo this only once a day, at the end of the working day. It cannot be undone.",
+    confirmDelete:"Mark {0} items for deletion?", pricePrompt:"Change the price of {0} items by what percent? (e.g. 10 or -5)", vatPrompt:"VAT group for {0} items (A, B, V or G):",
+    rounding:"Round the new prices to whole denars?",
+    imported:"Imported: {0} new, {1} changed, {2} unchanged, {3} rows skipped.", importErr:"Could not read the file: {0}",
+    errPlu:"Code must be between 1 and 100000.", errName:"Enter a name.", errPrice:"Enter a valid price.", errDupPlu:"This code is already used by another item.",
+    errChars:"The name contains characters the cash register cannot print: {0}",
+    timeSet:"Time set.", ok:"Done.", failed:"Failed: {0}", noResponse:"The cash register did not answer.",
+    xDone:"X report printed.", zDone:"Z report printed.", reportPrinted:"Report printed.",
+    cashDone:"Done. Cash in drawer: {0}", enterAmount:"Enter an amount.", drawerOpened:"Drawer opened.",
+    ejReading:"Reading document {0} ({1} / {2})", ejNone:"No documents in this period.", ejDone:"Read {0} documents.",
+    grpA:"A", grpB:"B", grpV:"V", grpG:"G", sales:"Sales", storno:"Refunds", mkSales:"MK products", mkStorno:"MK refunds", total:"Total",
+    zNumber:"Report no.", date:"Date", none:"–",
+    flPaper:"Out of paper", flFiscalOpen:"Receipt open", flNonFiscalOpen:"Non-fiscal receipt open", flEjNear:"Journal almost full", flEjFull:"Journal full",
+    flFmFull:"Fiscal memory full", flFm50:"Fiscal memory: < 50 reports left", flFmErr:"Fiscal memory error", flFiscalized:"Fiscalized", flNotFiscalized:"Not fiscalized",
+    flVat:"VAT rates set", flAllGood:"No errors", flGenErr:"Error in last command",
+    itemsInfo:"Items programmed", itemsCount:"{0} items", modelNote:"Raw device info", serial:"Info",
+    noItemsYet:"No items loaded. Click “Read from cash register” or import a file.",
+    leave:"You have unsaved item changes.", busy:"Wait for the current operation to finish.",
+    since:"since the counters were last reset",
+  },
+  mk: {
+    appTitle:"SY55 Менаџер", appSub:"Управување со фискална каса Accent Synergy SY55 / SY250",
+    disconnected:"Не е поврзано", connect:"Поврзи", demo:"Демо", disconnect:"Исклучи", baudAuto:"Брзина: автоматски",
+    demoBanner:"ДЕМО РЕЖИМ: симулирана каса, ништо не се праќа до вистински уред.",
+    navDash:"Табла", navItems:"Артикли", navReports:"Извештаи", navCash:"Готовина", navEj:"Електронски журнал", navLog:"Комуникација", language:"Јазик",
+    noSerial:"Овој прелистувач не поддржува сериски порти. Отворете ја страницата во Google Chrome или Microsoft Edge.",
+    howTitle:"Како да се поврзете", how1:"Поврзете ја касата со компјутерот со сериски кабел (или USB‑RS232 адаптер со инсталиран драјвер).",
+    how2:"Касата нека биде во главното мени (не во средина на сметка).", how3:"Кликнете „Поврзи“ и изберете ја COM портата. Брзината се пронаоѓа автоматски.",
+    how4:"Немате каса при рака? Кликнете „Демо“ за да ја пробате програмата.",
+    device:"Уред", model:"Модел", refresh:"Освежи", clock:"Датум и време", tillTime:"На касата", pcTime:"На компјутерот", difference:"Разлика",
+    syncTime:"Постави време од компјутер", syncHint:"Касата обично дозволува промена на времето само по дневен (Z) извештај.",
+    status:"Состојба", lastZ:"Последен дневен извештај", topSellers:"Најпродавани артикли",
+    topHint:"Според броителите на касата (промет и продадена количина по артикл). Прво вчитајте ги артиклите.",
+    readItems:"Вчитај од каса", writeItems:"Запиши промени во каса", addItem:"+ Нов артикл", search:"Пребарај…",
+    importCsv:"Увези CSV / Excel", exportCsv:"Извези CSV", selected:"Избрани", bulkPrice:"Промени цена %", bulkVat:"Постави ДДВ", bulkDelete:"Избриши", undoChanges:"Откажи ги промените",
+    cancel:"Откажи", plu:"Шифра", name:"Име", price:"Цена", vat:"ДДВ", mkProduct:"МК произв.", barcode:"Баркод", stock:"Залиха", soldQty:"Продадено", turnover:"Промет", state:"Статус",
+    itemsHint:"Кликнете на ред за измена. Промените се чуваат на овој компјутер додека не ги запишете во касата.",
+    dailyReports:"Дневни извештаи", xHint:"X извештај: контролен преглед, може повеќе пати дневно.", xReport:"Печати X извештај",
+    zHint:"Z извештај: дневно затворање. Само еднаш дневно, на крај на работниот ден.", zReport:"Печати Z извештај (затворање)",
+    itemReports:"Извештаи за артикли", itemsSalesRep:"Продажба по артикли", itemsQtyRep:"Количини по артикли",
+    periodic:"Периодичен извештај (фискална меморија)", from:"Од", to:"До", short:"Краток", detailed:"Детален", byZ:"Извештај по број на Z", fromZ:"Од Z бр.", toZ:"До Z бр.",
+    cashInOut:"Внес / износ на готовина", cashHint:"Евидентира служебен внес (пр. кусур на почеток на ден) или износ на пари од касата.",
+    amount:"Износ (ден.)", cashIn:"Внес", cashOut:"Износ", drawerState:"Состојба на фиока", cashSum:"Готовина во каса", cashStateHint:"Се ажурира по секој внес/износ.",
+    drawer:"Фиока", openDrawer:"Отвори фиока",
+    ejHint:"Чита копии од издадените сметки и дневни извештаи зачувани на SD картичката на касата.", docType:"Тип", docReceipts:"Сите документи", docZ:"Дневни извештаи (Z)",
+    readEj:"Читај", docNumber:"или документ бр.", readDoc:"Читај документ", ejContent:"Содржина", saveTxt:"Зачувај .txt",
+    showBytes:"Прикажи бајти", saveLog:"Зачувај дневник", clear:"Исчисти", advanced:"Напредно: рачна команда",
+    advHint:"За сервис и тестирање. Параметрите се одвојуваат со \\t (таб). Внимавајте: некои команди се фискални.", cmdNo:"Команда (бр.)", params:"Параметри", send:"Испрати",
+    origin:"Потекло", notMk:"Немакедонски производ", isMk:"Македонски производ", dept:"Оддел (штанд)", group:"Група",
+    itemDlgHint:"Името се запишува со големи букви (до 32 знаци). Цената и потеклото мора да се совпаѓаат со вашата евиденција.",
+    delete:"Избриши", save:"Зачувај", newItem:"Нов артикл", editItem:"Измена на артикл",
+    stNew:"нов", stChanged:"изменет", stDeleted:"за бришење", stSynced:"",
+    connecting:"Поврзување…", connectedTo:"Поврзано", trying:"Пробувам {0} baud…", notFound:"Касата не одговара. Проверете го кабелот, COM портата и дали касата е во главното мени.",
+    portBusy:"Портата не може да се отвори. Затворете ги другите програми што ја користат (пр. Accent Ecr) и обидете се повторно.",
+    unsaved:"Имате {0} незапишани промени. Вчитувањето од касата ќе ги отфрли. Продолжи?",
+    readingItems:"Вчитувам артикли… {0}", readDone:"Вчитани {0} артикли.", writing:"Запишувам {0} / {1}", writeDone:"Готово: {0} запишани, {1} неуспешни.", nothingToWrite:"Нема промени за запишување.",
+    confirmWrite:"Да се запишат {0} промени во касата?\n\nНови/изменети: {1}\nЗа бришење: {2}",
+    confirmZ:"Да се печати Z извештај (дневно затворање)?\n\nОва се прави само еднаш дневно, на крај на работниот ден. Не може да се врати.",
+    confirmDelete:"Да се означат {0} артикли за бришење?", pricePrompt:"За колку проценти да се промени цената на {0} артикли? (пр. 10 или -5)", vatPrompt:"ДДВ група за {0} артикли (А, Б, В или Г):",
+    rounding:"Да се заокружат новите цени на цел денар?",
+    imported:"Увезено: {0} нови, {1} изменети, {2} без промена, {3} прескокнати редови.", importErr:"Датотеката не може да се прочита: {0}",
+    errPlu:"Шифрата мора да е од 1 до 100000.", errName:"Внесете име.", errPrice:"Внесете валидна цена.", errDupPlu:"Оваа шифра веќе ја користи друг артикл.",
+    errChars:"Името содржи знаци што касата не може да ги печати: {0}",
+    timeSet:"Времето е поставено.", ok:"Готово.", failed:"Неуспешно: {0}", noResponse:"Касата не одговори.",
+    xDone:"X извештајот е испечатен.", zDone:"Z извештајот е испечатен.", reportPrinted:"Извештајот е испечатен.",
+    cashDone:"Готово. Готовина во каса: {0}", enterAmount:"Внесете износ.", drawerOpened:"Фиоката е отворена.",
+    ejReading:"Читам документ {0} ({1} / {2})", ejNone:"Нема документи во овој период.", ejDone:"Прочитани {0} документи.",
+    grpA:"А", grpB:"Б", grpV:"В", grpG:"Г", sales:"Промет", storno:"Сторно", mkSales:"МК производи", mkStorno:"МК сторно", total:"Вкупно",
+    zNumber:"Број на извештај", date:"Датум", none:"–",
+    flPaper:"Нема хартија", flFiscalOpen:"Отворена сметка", flNonFiscalOpen:"Отворена нефискална сметка", flEjNear:"Журналот е речиси полн", flEjFull:"Журналот е полн",
+    flFmFull:"Фискалната меморија е полна", flFm50:"Фиск. меморија: < 50 извештаи", flFmErr:"Грешка во фиск. меморија", flFiscalized:"Фискализирана", flNotFiscalized:"Не е фискализирана",
+    flVat:"Поставени ДДВ стапки", flAllGood:"Нема грешки", flGenErr:"Грешка при последна команда",
+    itemsInfo:"Програмирани артикли", itemsCount:"{0} артикли", modelNote:"Податоци од уредот", serial:"Инфо",
+    noItemsYet:"Нема вчитани артикли. Кликнете „Вчитај од каса“ или увезете датотека.",
+    leave:"Имате незапишани промени на артикли.", busy:"Почекајте да заврши тековната операција.",
+    since:"од последното нулирање на броителите",
+  }
+};
+let LANG = localStorage.getItem("sy55.lang") || "mk";
+const t = (k, ...a) => { let s = (I18N[LANG] && I18N[LANG][k]) ?? I18N.en[k] ?? k; a.forEach((v, i) => s = s.split("{" + i + "}").join(v)); return s; };
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-tp]").forEach(el => el.placeholder = t(el.dataset.tp));
+  document.title = t("appTitle");
+  $("#lang").value = LANG;
+  fillTaxSelect();
+  if (!state.connected) setConn("off");
+  renderItems(); renderTop();
+}
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmtMoney = v => (isFinite(v) ? Number(v) : 0).toLocaleString(LANG === "mk" ? "mk-MK" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtQty = v => { v = Number(v) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(3).replace(/0+$/, ""); };
+const pad2 = n => String(n).padStart(2, "0");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function toast(msg, kind = "") { const d = document.createElement("div"); d.className = kind; d.textContent = msg; $("#toast").appendChild(d); setTimeout(() => d.remove(), kind === "bad" ? 9000 : 4500); }
+function download(name, text, mime = "text/plain;charset=utf-8") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+const ddmmyy = d => `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${pad2(d.getFullYear() % 100)}`;
+const hhmmss = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+const parseNum = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, ""); if (s === "") return NaN; if (s.includes(",") && !s.includes(".")) s = s.replace(",", "."); else s = s.replace(/,/g, ""); return Number(s); };
+
+/* ---------------- Windows-1251 codec ---------------- */
+const CP1251 = (() => {
+  const dec = new TextDecoder("windows-1251");
+  const enc = new Map();
+  for (let b = 0; b < 256; b++) { const ch = dec.decode(new Uint8Array([b])); if (!enc.has(ch)) enc.set(ch, b); }
+  return {
+    encode(str) { const out = []; for (const ch of str) { const b = enc.get(ch); out.push(b === undefined || ch === "�" ? 0x3F : b); } return new Uint8Array(out); },
+    decode(bytes) { return dec.decode(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)); },
+    unsupported(str) { return [...new Set([...str].filter(ch => enc.get(ch) === undefined || ch === "�" || ch.charCodeAt(0) < 32))]; }
+  };
+})();
+
+/* ---------------- Protocol framing ----------------
+   Request : 01 LEN SEQ CMD DATA.. 05 BCC(4) 03        LEN = 0x24 + len(DATA)
+   Response: 01 LEN SEQ CMD DATA.. 04 STATUS(6) 05 BCC(4) 03
+   BCC     : sum of bytes LEN..05, written as 4 hex nibbles + 0x30
+   While busy the device sends SYN (0x16); NAK (0x15) asks for a resend. */
+const SOH = 0x01, ETX = 0x03, EOT = 0x04, ENQ = 0x05, NAK = 0x15, SYN = 0x16;
+function bcc(arr) { let s = 0; for (const b of arr) s += b; return [((s >> 12) & 15) + 0x30, ((s >> 8) & 15) + 0x30, ((s >> 4) & 15) + 0x30, (s & 15) + 0x30]; }
+function buildRequest(seq, cmd, data) {
+  if (data.length > 218) throw new Error("Command data too long (" + data.length + " bytes)");
+  const body = [0x24 + data.length, seq, cmd, ...data, ENQ];
+  return new Uint8Array([SOH, ...body, ...bcc(body), ETX]);
+}
+function parseResponse(frame) {
+  // frame includes SOH ... ETX
+  const n = frame.length - 17; // data length
+  if (n < 0) return null;
+  const data = frame.slice(4, 4 + n), status = frame.slice(5 + n, 11 + n);
+  const body = frame.slice(1, frame.length - 5), sum = bcc(body);
+  const bccOk = sum.every((v, i) => v === frame[frame.length - 5 + i]);
+  return { seq: frame[2], cmd: frame[3], data, status, bccOk, sepOk: frame[4 + n] === EOT && frame[11 + n] === ENQ };
+}
+const hex = arr => [...arr].map(b => b.toString(16).padStart(2, "0")).join(" ");
+const printable = arr => [...CP1251.decode(arr)].map(c => c === "\t" ? "→" : c.charCodeAt(0) < 32 ? "·" : c).join("");
+
+/* ---------------- Logging ---------------- */
+const logLines = [];
+function log(kind, text) {
+  const line = `[${new Date().toLocaleTimeString()}] ${text}`;
+  logLines.push(line); if (logLines.length > 5000) logLines.shift();
+  const el = $("#log"); if (!el) return;
+  const s = document.createElement("span"); s.className = kind; s.textContent = line + "\n"; el.appendChild(s);
+  while (el.childNodes.length > 1500) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ---------------- Transports ---------------- */
+class SerialTransport {
+  constructor(port) { this.port = port; this.onData = () => {}; this.label = "COM"; const i = port.getInfo?.() || {}; if (i.usbVendorId) this.label = `USB ${i.usbVendorId.toString(16).padStart(4,"0")}:${(i.usbProductId||0).toString(16).padStart(4,"0")}`; }
+  async open(baud) {
+    await this.port.open({ baudRate: baud, dataBits: 8, stopBits: 1, parity: "none", flowControl: "none", bufferSize: 8192 });
+    this.writer = this.port.writable.getWriter();
+    this.running = true;
+    this.loopDone = this.loop();
+  }
+  async loop() {
+    while (this.running && this.port.readable) {
+      this.reader = this.port.readable.getReader();
+      try { for (;;) { const { value, done } = await this.reader.read(); if (done) break; if (value && value.length) this.onData(value); } }
+      catch (e) { if (this.running) log("er", "Read error: " + e.message); }
+      finally { try { this.reader.releaseLock(); } catch {} }
+    }
+  }
+  async write(bytes) { await this.writer.write(bytes); }
+  async close() {
+    this.running = false;
+    try { await this.reader?.cancel(); } catch {}
+    try { await this.loopDone; } catch {}
+    try { this.writer?.releaseLock(); } catch {}
+    try { await this.port.close(); } catch {}
+  }
+}
+
+/* ---------------- Command channel ---------------- */
+class EcrError extends Error { constructor(msg, code) { super(msg); this.code = code; } }
+class Ecr {
+  constructor(transport) {
+    this.tr = transport; this.seq = 0x20 + Math.floor(Math.random() * 90);
+    this.queue = Promise.resolve(); this.reset(); this.lastStatus = null;
+    transport.onData = b => this.feed(b);
+  }
+  reset() { this.inMsg = false; this.msg = []; this.frames = []; this.nak = false; this.lastRx = Date.now(); }
+  feed(bytes) {
+    this.lastRx = Date.now();
+    for (const b of bytes) {
+      if (b === SYN) continue;
+      if (b === SOH) { this.inMsg = true; this.msg = [b]; continue; }
+      if (!this.inMsg) { if (b === NAK) this.nak = true; continue; }
+      this.msg.push(b);
+      if (b === ETX) { this.frames.push(Uint8Array.from(this.msg)); this.inMsg = false; this.msg = []; }
+      else if (this.msg.length > 600) { this.inMsg = false; this.msg = []; }
+    }
+  }
+  nextSeq() { this.seq = this.seq >= 0x7F ? 0x20 : this.seq + 1; return this.seq; }
+  /** Send a command; resolves with { ok, fields, text, status, error }. */
+  send(cmd, text = "", opts = {}) {
+    const run = () => this._send(cmd, text, opts);
+    const p = this.queue.then(run, run);
+    this.queue = p.catch(() => {});
+    return p;
+  }
+  async _send(cmd, text, { idle = 1500, total = 300000, attempts = 3, quiet = false } = {}) {
+    const data = CP1251.encode(text);
+    const seq = this.nextSeq();
+    const frame = buildRequest(seq, cmd, data);
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+      this.reset();
+      if (!quiet || attempt > 1) log("tx", `→ ${cmd} ${JSON.stringify(text).slice(1, -1)}${$("#logHex")?.checked ? "\n   " + hex(frame) : ""}`);
+      await this.tr.write(frame);
+      const start = Date.now(); this.lastRx = start;
+      let outcome = null;
+      while (!outcome) {
+        await sleep(8);
+        while (this.frames.length) {
+          const f = this.frames.shift(), r = parseResponse(f);
+          if (!r) { log("er", "Bad frame: " + hex(f)); continue; }
+          if (r.cmd !== cmd) { log("er", `Unexpected answer to command ${r.cmd} (expected ${cmd})`); continue; }
+          if (!r.bccOk) log("in", "Checksum mismatch on answer (accepted)");
+          outcome = { frame: f, r }; break;
+        }
+        if (outcome) break;
+        if (this.nak) { outcome = { nak: true }; break; }
+        const now = Date.now();
+        if (now - this.lastRx > idle || now - start > total) { outcome = { timeout: true }; break; }
+      }
+      if (outcome.frame) {
+        const { r } = outcome, txt = CP1251.decode(r.data), fields = txt.split("\t");
+        if (!fields.length || fields[fields.length - 1] === "") fields.pop();
+        const st = [...r.status];
+        this.lastStatus = st;
+        const synErr = st.length === 6 && (st[0] & 0x03) !== 0;
+        const ok = fields[0] === "P" && !synErr;
+        log("rx", `← ${cmd} ${printable(r.data)}${$("#logHex")?.checked ? "\n   " + hex(outcome.frame) : ""}`);
+        const res = { ok, fields, text: txt, status: st };
+        if (!ok) res.error = fields[0] === "F" ? (fields[2] || ("код " + (fields[1] ?? "?"))) : synErr ? ((st[0] & 1) ? "Syntax error" : "Invalid command") : (txt || "error");
+        if (!ok && !quiet) log("er", "   " + res.error);
+        return res;
+      }
+      log("er", outcome.nak ? `   NAK (attempt ${attempt})` : `   no answer (attempt ${attempt})`);
+    }
+    throw new EcrError(t("noResponse"), "timeout");
+  }
+  async close() { await this.tr.close(); }
+}
+
+/* ---------------- Demo device (simulator) ---------------- */
+class DemoTransport {
+  constructor() {
+    this.onData = () => {}; this.label = "DEMO";
+    const seed = [
+      [1,"ХЛЕБ БЕЛ 500Г",35,2,0,"3870001000017",64,22.4],[2,"МЛЕКО 1Л 3.2%",72,2,3,"3870002000010",41,29.52],[3,"ЈОГУРТ 1Л",68,2,3,"",33,22.44],
+      [4,"КОКА КОЛА 0.5Л",60,1,0,"5449000000996",57,34.2],[5,"СОК ПОРТОКАЛ 1Л",95,1,0,"",12,11.4],[6,"ВОДА 1.5Л",30,1,3,"3870101000123",80,24],
+      [7,"КАФЕ МЛЕЕНО 100Г",120,1,0,"",18,21.6],[8,"ШЕЌЕР 1КГ",65,2,0,"",9,5.85],[9,"БРАШНО Т-400 1КГ",55,2,3,"",15,8.25],
+      [10,"СИРЕЊЕ КРАВЈО 1КГ",450,2,3,"",4.35,19.575],[11,"ЦИГАРИ",140,1,0,"",30,42],[12,"ЧОКОЛАДО 100Г",85,1,0,"",21,17.85],
+      [13,"ПИВО 0.5Л",70,1,3,"",48,33.6],[14,"ЈАЈЦА 10 ПАР.",110,2,3,"",11,12.1],[15,"ОРИЗ 1КГ",95,2,0,"",6,5.7],
+      [16,"ТОАЛЕТ ХАРТИЈА 10/1",230,1,0,"",5,11.5],[17,"ДЕТЕРГЕНТ 3КГ",520,1,0,"",2,10.4],[18,"БАНАНИ 1КГ",95,2,0,"",14.8,14.06],
+      [20,"ЛЕБЧЕ",12,2,3,"",120,14.4],[25,"КЕСА",3,1,0,"",95,2.85]
+    ];
+    this.items = new Map(seed.map(([plu, name, price, tax, pt, bar, sold, turnK]) => [plu, { plu, tax, dep: 1, grp: 1, ptype: pt, price, turnover: Math.round(turnK * 100) * 10, sold, stock: 0, b: [bar || "0", "0", "0", "0"], name }]));
+    this.clockOffset = -197000; this.cash = 1500; this.cashIn = 1500; this.cashOut = 0; this.z = 1287;
+    this.zDate = new Date(Date.now() - 86400000); this.cursor = null; this.ejDoc = null; this.ejLines = [];
+  }
+  async open() {}
+  async close() {}
+  now() { return new Date(Date.now() + this.clockOffset); }
+  async write(bytes) {
+    const f = [...bytes]; if (f[0] !== SOH || f[f.length - 1] !== ETX) return;
+    const len = f[1], seq = f[2], cmd = f[3], data = f.slice(4, 4 + (len - 0x24));
+    const body = f.slice(1, f.length - 5);
+    if (!bcc(body).every((v, i) => v === f[f.length - 5 + i])) { setTimeout(() => this.onData(new Uint8Array([NAK])), 5); return; }
+    const txt = CP1251.decode(data);
+    const { reply, delay } = this.exec(cmd, txt.split("\t"));
+    const st = [0x80, 0x80, 0x80, 0x80, 0x80 | 0x04 | 0x02, 0x80 | 0x10 | 0x08 | 0x02];
+    if (reply === null) st[0] |= 0x22;
+    const d = [...CP1251.encode(reply ?? "F\t-1\t\t")];
+    const rb = [0x2B + d.length, seq, cmd, ...d, EOT, ...st, ENQ];
+    const resp = new Uint8Array([SOH, ...rb, ...bcc(rb), ETX]);
+    const ms = delay || 25 + Math.random() * 25;
+    if (ms > 200) { const t0 = Date.now(); const iv = setInterval(() => this.onData(new Uint8Array([SYN])), 60); setTimeout(() => { clearInterval(iv); this.onData(resp); }, ms); }
+    else setTimeout(() => this.onData(resp), ms);
+  }
+  itemLine(it) { return ["P", it.plu, it.tax, it.dep, it.grp, it.ptype, it.price.toFixed(2), (it.turnover / 100).toFixed(2), it.sold.toFixed(3), it.stock.toFixed(3), ...it.b, it.name, ""].join("\t"); }
+  totals() { const g = [0, 0, 0, 0], mk = [0, 0, 0, 0]; for (const it of this.items.values()) { g[it.tax - 1] += it.turnover / 100; if (it.ptype === 3) mk[it.tax - 1] += it.turnover / 100; } return { g, mk }; }
+  exec(cmd, p) {
+    const P = (...a) => ({ reply: ["P", ...a, ""].join("\t") });
+    switch (cmd) {
+      case 74: return P("80", "80", "80", "80", "86", "9A");
+      case 90: return P("ACCENT", "MK", "SY55", "SY55", "DEMO 1.0", "DT000123", "", "", "", "");
+      case 62: { const d = this.now(); return P(`${ddmmyy(d)} ${hhmmss(d)}`); }
+      case 61: { const m = /^(\d\d)-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)/.exec(p[0]); if (!m) return { reply: "F\t-2\tBad date\t" }; const d = new Date(2000 + +m[3], m[2] - 1, +m[1], +m[4], +m[5], +m[6]); this.clockOffset = d - Date.now(); return P(); }
+      case 64: { const { g } = this.totals(); return P(this.z, ...g.map(v => (v * 0.93).toFixed(2)), ddmmyy(this.zDate)); }
+      case 69: {
+        const { g, mk } = this.totals(); const isZ = p[0] === "Z";
+        const r = P(isZ ? ++this.z : this.z + 1, ...g.map(v => v.toFixed(2)), "0.00", "0.00", "0.00", "0.00", ...mk.map(v => v.toFixed(2)), "0.00", "0.00", "0.00", "0.00");
+        if (isZ) { this.zDate = this.now(); for (const it of this.items.values()) { it.turnover = 0; it.sold = 0; } }
+        return { ...r, delay: 1600 };
+      }
+      case 70: { const a = parseNum(p[1]); if (!(a >= 0)) return { reply: "F\t-3\tAmount\t" }; if (p[0] === "1") { if (a > this.cash) return { reply: "F\t-24\tНема доволно готовина\t" }; this.cash -= a; this.cashOut += a; } else { this.cash += a; this.cashIn += a; } return P(this.cash.toFixed(2), this.cashIn.toFixed(2), this.cashOut.toFixed(2)); }
+      case 106: return P();
+      case 111: case 94: case 95: return { ...P(), delay: 1200 };
+      case 107: {
+        const o = p[0];
+        if (o === "I") return P(100000, this.items.size, 32);
+        if (o === "P") { const plu = +p[1]; if (!(plu >= 1 && plu <= 100000) || !p[13]) return { reply: "F\t-5\tНевалидни параметри\t" }; const old = this.items.get(plu); this.items.set(plu, { plu, tax: +p[2], dep: +p[3], grp: +p[4], ptype: +p[5], price: parseNum(p[6]), turnover: old?.turnover || 0, sold: old?.sold || 0, stock: parseNum(p[8]) || 0, b: [p[9] || "0", p[10] || "0", p[11] || "0", p[12] || "0"], name: p[13] }); return P(); }
+        if (o === "D") { if (p[1] === "A") this.items.clear(); else { const a = +p[1], b = +(p[2] || p[1]); for (const k of [...this.items.keys()]) if (k >= a && k <= b) this.items.delete(k); } return P(); }
+        if (o === "R") { const it = this.items.get(+p[1]); return it ? { reply: this.itemLine(it) } : { reply: "F\t-12\tАртиклот не е програмиран\t" }; }
+        if (o === "F" || o === "N") {
+          const keys = [...this.items.keys()].sort((a, b) => a - b);
+          const from = o === "F" ? (+p[1] || 0) : this.cursor + 1;
+          const k = keys.find(x => x >= from && (o === "N" || true));
+          if (k === undefined || (o === "N" && this.cursor === null)) return { reply: "F\t-12\tНема повеќе артикли\t" };
+          this.cursor = k; return { reply: this.itemLine(this.items.get(k)) };
+        }
+        return { reply: "F\t-4\tНепозната опција\t" };
+      }
+      case 124: { return P("", "", "101", "106"); }
+      case 125: {
+        if (p[0] === "0") { const n = +p[1]; this.ejLines = this.fakeDoc(n); return P(); }
+        if (!this.ejLines.length) return { reply: "F\t-1\t\t" };
+        return { reply: "P" + this.ejLines.shift() + "\t" };
+      }
+      default: return { reply: "F\t-1\tНепозната команда\t" };
+    }
+  }
+  fakeDoc(n) {
+    const d = new Date(this.now() - (106 - n) * 2400000);
+    const its = [...this.items.values()].slice(n % 7, n % 7 + 3); let sum = 0;
+    const lines = ["       ДЕМО ТРГОВИЈА ДООЕЛ", "     ул. Пример бр. 1, Скопје", "      ЕДБ: 4000000000000", "--------------------------------"];
+    for (const it of its) { lines.push(it.name.padEnd(22).slice(0, 22) + it.price.toFixed(2).padStart(9) + " " + "АБВГ"[it.tax - 1]); sum += it.price; }
+    lines.push("--------------------------------", "ВКУПНО" + sum.toFixed(2).padStart(26), "ГОТОВИНА" + sum.toFixed(2).padStart(24), `ФИСКАЛНА СМЕТКА БР. ${n}`, `${ddmmyy(d)} ${hhmmss(d)}`, "    ФИСКАЛНА СМЕТКА  DT000123", "");
+    return lines;
+  }
+}
+
+/* ---------------- App state ---------------- */
+const state = { connected: false, demo: false, ecr: null, busy: false, items: [], sort: { key: "plu", dir: 1 }, sel: new Set(), cancel: false, model: "", nameLen: 32 };
+const TAX = [{ v: 1, mk: "А", en: "A", rate: "18%" }, { v: 2, mk: "Б", en: "B", rate: "5%" }, { v: 3, mk: "В", en: "V", rate: "10%" }, { v: 4, mk: "Г", en: "G", rate: "0%" }];
+const taxLabel = v => { const x = TAX.find(x => x.v === +v); return x ? `${LANG === "mk" ? x.mk : x.en} (${x.rate})` : String(v); };
+function fillTaxSelect() { const s = $("#f_tax"); const cur = s.value; s.innerHTML = TAX.map(x => `<option value="${x.v}">${taxLabel(x.v)}</option>`).join(""); if (cur) s.value = cur; }
+
+function setConn(mode, text) {
+  const dot = $("#connDot"); dot.className = "dot" + (mode === "on" ? " on" : mode === "busy" ? " busy" : "");
+  $("#connText").textContent = text || (mode === "off" ? t("disconnected") : mode === "busy" ? t("connecting") : t("connectedTo"));
+  document.body.classList.toggle("connected", mode === "on");
+  $("#btnConnect").style.display = mode === "off" ? "" : "none";
+  $("#btnDemo").style.display = mode === "off" ? "" : "none";
+  $("#baud").style.display = mode === "off" ? "" : "none";
+  $("#btnDisconnect").style.display = mode === "off" ? "none" : "";
+}
+
+/** Run an operation exclusively, with error reporting. */
+async function op(fn) {
+  if (!state.ecr) { toast(t("disconnected"), "bad"); return; }
+  if (state.busy) { toast(t("busy")); return; }
+  state.busy = true; document.body.style.cursor = "progress";
+  try { return await fn(state.ecr); }
+  catch (e) { log("er", e.message); toast(t("failed", e.message), "bad"); }
+  finally { state.busy = false; document.body.style.cursor = ""; }
+}
+function check(res) { if (!res.ok) throw new EcrError(res.error || "error"); return res; }
+
+/* ---------------- Connect ---------------- */
+async function probe(ecr) {
+  try { const r = await ecr.send(74, "", { idle: 700, attempts: 1 }); return r.fields.length > 0; } catch { return false; }
+}
+async function connectSerial() {
+  if (!("serial" in navigator)) { toast(t("noSerial"), "bad"); return; }
+  let port;
+  try { port = await navigator.serial.requestPort(); } catch { return; }
+  setConn("busy");
+  const choice = $("#baud").value;
+  const bauds = choice === "auto" ? [+(localStorage.getItem("sy55.baud") || 9600), 9600, 19200, 38400, 57600, 115200].filter((v, i, a) => a.indexOf(v) === i) : [+choice];
+  for (const baud of bauds) {
+    const tr = new SerialTransport(port);
+    try { await tr.open(baud); } catch (e) { log("er", e.message); setConn("off"); toast(t("portBusy"), "bad"); return; }
+    setConn("busy", t("trying", baud)); log("in", `Port opened at ${baud} baud`);
+    const ecr = new Ecr(tr);
+    if (await probe(ecr)) {
+      localStorage.setItem("sy55.baud", baud);
+      state.ecr = ecr; state.connected = true; state.demo = false;
+      setConn("on", `${t("connectedTo")} · ${baud} baud`);
+      onConnected(); return;
+    }
+    await tr.close();
+  }
+  setConn("off"); toast(t("notFound"), "bad");
+}
+async function connectDemo() {
+  const tr = new DemoTransport(); await tr.open();
+  state.ecr = new Ecr(tr); state.connected = true; state.demo = true;
+  document.body.classList.add("demo");
+  setConn("on", `${t("connectedTo")} · DEMO`);
+  log("in", "Demo device started");
+  onConnected();
+}
+async function disconnect() {
+  const e = state.ecr; state.ecr = null; state.connected = false; state.busy = false;
+  document.body.classList.remove("demo");
+  setConn("off");
+  if (e) { try { await e.close(); } catch {} }
+  log("in", "Disconnected");
+}
+async function onConnected() { await refreshDashboard(); }
+
+/* ---------------- Dashboard ---------------- */
+let clockTimer = null, tillOffset = null;
+function tickClock() {
+  const now = new Date();
+  $("#pcTime").textContent = now.toLocaleString(LANG === "mk" ? "mk-MK" : "en-GB");
+  if (tillOffset !== null) {
+    const till = new Date(now.getTime() + tillOffset);
+    $("#tillTime").textContent = till.toLocaleTimeString(LANG === "mk" ? "mk-MK" : "en-GB") + "  " + till.toLocaleDateString(LANG === "mk" ? "mk-MK" : "en-GB");
+    const s = Math.round(tillOffset / 1000), a = Math.abs(s);
+    const txt = (s < 0 ? "−" : s > 0 ? "+" : "") + (a >= 3600 ? Math.floor(a / 3600) + " h " : "") + (a >= 60 ? Math.floor(a % 3600 / 60) + " min " : "") + (a % 60) + " s";
+    const d = $("#timeDiff"); d.textContent = txt; d.className = a > 60 ? "bad" : a > 10 ? "warn" : "ok";
+  }
+}
+function parseTillDate(s) { const m = /(\d\d)-(\d\d)-(\d\d)\s+(\d\d):(\d\d):(\d\d)/.exec(s || ""); return m ? new Date(2000 + +m[3], m[2] - 1, +m[1], +m[4], +m[5], +m[6]) : null; }
+function statusFlags(st) {
+  const f = [];
+  if (!st || st.length < 6) return f;
+  const b = (i, bit) => (st[i] >> bit) & 1;
+  if (b(2, 0)) f.push(["bad", t("flPaper")]);
+  if (b(2, 3)) f.push(["warn", t("flFiscalOpen")]);
+  if (b(2, 5)) f.push(["warn", t("flNonFiscalOpen")]);
+  if (b(2, 2)) f.push(["bad", t("flEjFull")]); else if (b(2, 4)) f.push(["warn", t("flEjNear")]);
+  if (b(4, 4)) f.push(["bad", t("flFmFull")]); else if (b(4, 3)) f.push(["warn", t("flFm50")]);
+  if (b(4, 0)) f.push(["bad", t("flFmErr")]);
+  if (b(0, 5) && !f.some(x => x[0] === "bad")) f.push(["warn", t("flGenErr")]);
+  if (!f.some(x => x[0] !== "ok")) f.push(["ok", t("flAllGood")]);
+  f.push(b(5, 3) ? ["ok", t("flFiscalized")] : ["warn", t("flNotFiscalized")]);
+  if (b(5, 4)) f.push(["", t("flVat")]);
+  return f;
+}
+function renderStatus(st) { $("#statusFlags").innerHTML = statusFlags(st).map(([k, s]) => `<span class="flag ${k}">${esc(s)}</span>`).join("") || "–"; }
+async function refreshDashboard() {
+  await op(async ecr => {
+    const st = await ecr.send(74);
+    renderStatus(ecr.lastStatus);
+    let rows = [];
+    try {
+      const d = await ecr.send(90, "#\t", { quiet: true });
+      if (d.ok) { state.model = (d.fields[3] || d.fields.find(x => /SY\d+/.test(x)) || "").trim(); rows.push([t("model"), state.model || "?"]); rows.push([t("serial"), d.fields.slice(1).filter(x => x && x !== state.model).join(" · ")]); }
+    } catch {}
+    try { const i = await ecr.send(107, "I\t", { quiet: true }); if (i.ok) { state.nameLen = +i.fields[3] || 32; rows.push([t("itemsInfo"), `${i.fields[2]} / ${i.fields[1]}`]); } } catch {}
+    if (!rows.length) rows.push([t("model"), "SY55 / SY250"]);
+    $("#devInfo").innerHTML = rows.map(([k, v]) => `<div>${esc(k)}</div><div>${esc(v)}</div>`).join("");
+    const dt = await ecr.send(62);
+    const d = dt.ok ? parseTillDate(dt.fields[1]) : null;
+    tillOffset = d ? d.getTime() - Date.now() : null;
+    if (!d) $("#tillTime").textContent = "–";
+    tickClock(); clearInterval(clockTimer); clockTimer = setInterval(tickClock, 1000);
+    try {
+      const z = await ecr.send(64, "0\t", { quiet: true });
+      if (z.ok) {
+        const f = z.fields, sums = f.slice(2, 6).map(parseNum);
+        $("#lastZ").innerHTML = `<div>${t("zNumber")}</div><div><b>${esc(f[1])}</b></div><div>${t("date")}</div><div>${esc((f[6] || "").replace(/-/g, "."))}</div>` +
+          TAX.map((x, i) => `<div>${taxLabel(x.v)}</div><div>${fmtMoney(sums[i])}</div>`).join("") +
+          `<div>${t("total")}</div><div><b>${fmtMoney(sums.reduce((a, b) => a + (b || 0), 0))}</b></div>`;
+        const n = parseInt(f[1]); if (n > 0) { $("#zFrom").value = Math.max(1, n - 6); $("#zTo").value = n; }
+      }
+    } catch {}
+  });
+}
+async function syncTime() {
+  await op(async ecr => {
+    const now = new Date(Date.now() + 400);
+    check(await ecr.send(61, `${ddmmyy(now)} ${hhmmss(now)}\t`));
+    const dt = await ecr.send(62); const d = dt.ok ? parseTillDate(dt.fields[1]) : null;
+    tillOffset = d ? d.getTime() - Date.now() : tillOffset; tickClock();
+    toast(t("timeSet"), "ok");
+  });
+}
+
+/* ---------------- Items ---------------- */
+const ITEMS_KEY = "sy55.items.v1";
+function saveItemsLocal() { try { localStorage.setItem(ITEMS_KEY, JSON.stringify(state.items)); } catch {} updateBadge(); }
+function loadItemsLocal() { try { const a = JSON.parse(localStorage.getItem(ITEMS_KEY) || "[]"); if (Array.isArray(a)) state.items = a; } catch {} }
+const pending = () => state.items.filter(i => i.st && i.st !== "synced");
+function updateBadge() { const n = pending().length, b = $("#pendingBadge"); b.textContent = n; b.style.display = n ? "" : "none"; $("#btnWriteItems").textContent = t("writeItems") + (n ? ` (${n})` : ""); }
+function itemFromFields(f) {
+  // P, PLU, TaxGr, Dep, Group, PriceType, Price, Turnover, SoldQty, StockQty, Bar1..4, Name
+  const nb = s => (s && s !== "0") ? s.trim() : "";
+  return { plu: +f[1], tax: +f[2] || 1, dep: +f[3] || 1, grp: +f[4] || 1, ptype: +f[5] || 0, price: parseNum(f[6]) || 0, turnover: parseNum(f[7]) || 0, sold: parseNum(f[8]) || 0, stock: parseNum(f[9]) || 0,
+           bar1: nb(f[10]), bar2: nb(f[11]), bar3: nb(f[12]), bar4: nb(f[13]), name: (f[14] || "").trim(), st: "synced" };
+}
+const COMPARE = ["name", "price", "tax", "ptype", "dep", "grp", "stock", "bar1", "bar2", "bar3", "bar4"];
+function markChanged(it) { if (it.st === "synced" || !it.st) { it.st = "changed"; } if (it.st === "changed" && it.orig && COMPARE.every(k => String(it[k]) === String(it.orig[k]))) it.st = "synced"; }
+function snapshot(it) { const o = {}; COMPARE.forEach(k => o[k] = it[k]); return o; }
+
+async function readItems() {
+  const n = pending().length;
+  if (n && !confirm(t("unsaved", n))) return;
+  state.cancel = false;
+  await op(async ecr => {
+    showProg("items", true);
+    const list = [];
+    let r = await ecr.send(107, "F\t\t", { quiet: true });
+    while (r.ok && r.fields.length >= 15 && !state.cancel) {
+      const it = itemFromFields(r.fields); it.orig = snapshot(it); list.push(it);
+      setProg("items", null, t("readingItems", list.length));
+      r = await ecr.send(107, "N\t", { quiet: true });
+    }
+    state.items = list; state.sel.clear(); saveItemsLocal(); renderItems(); renderTop();
+    toast(t("readDone", list.length), "ok");
+  });
+  showProg("items", false);
+}
+function itemCommand(it) {
+  const f2 = v => (Number(v) || 0).toFixed(2), b = v => (v && String(v).trim()) || "0";
+  const name = CP1251.decode(CP1251.encode(String(it.name).replace(/\t/g, " ").toUpperCase())).slice(0, state.nameLen || 32);
+  return ["P", it.plu, it.tax, it.dep || 1, it.grp || 1, it.ptype ?? 0, f2(it.price), "", f2(it.stock), b(it.bar1), b(it.bar2), b(it.bar3), b(it.bar4), name, ""].join("\t");
+}
+async function writeItems() {
+  const list = pending();
+  if (!list.length) { toast(t("nothingToWrite")); return; }
+  const del = list.filter(i => i.st === "deleted");
+  if (!confirm(t("confirmWrite", list.length, list.length - del.length, del.length))) return;
+  state.cancel = false;
+  await op(async ecr => {
+    showProg("items", true);
+    let ok = 0, bad = 0, i = 0;
+    for (const it of list) {
+      if (state.cancel) break;
+      setProg("items", ++i / list.length, t("writing", i, list.length));
+      try {
+        if (it.st === "deleted") {
+          if (it.orig) check(await ecr.send(107, `D\t${it.plu}\t${it.plu}\t`));
+          state.items.splice(state.items.indexOf(it), 1);
+        } else {
+          check(await ecr.send(107, itemCommand(it)));
+          if (it.origPlu && it.origPlu !== it.plu) { await ecr.send(107, `D\t${it.origPlu}\t${it.origPlu}\t`); }
+          delete it.origPlu; delete it.err;
+          it.name = it.name.toUpperCase(); it.st = "synced"; it.orig = snapshot(it);
+        }
+        ok++;
+      } catch (e) { bad++; it.err = e.message; if (e.code === "timeout") { saveItemsLocal(); throw e; } }
+    }
+    saveItemsLocal(); renderItems();
+    toast(t("writeDone", ok, bad), bad ? "bad" : "ok");
+  });
+  showProg("items", false);
+}
+function showProg(which, on) { $(`#${which}ProgressRow`).style.display = on ? "" : "none"; if (on) setProg(which, 0, ""); }
+function setProg(which, frac, text) { const bar = $(`#${which}Progress`); bar.style.width = frac === null ? "100%" : Math.round(frac * 100) + "%"; bar.style.opacity = frac === null ? .35 : 1; $(`#${which}ProgressText`).textContent = text; }
+
+function filteredItems() {
+  const q = $("#itemSearch").value.trim().toUpperCase();
+  let a = state.items;
+  if (q) a = a.filter(i => String(i.plu) === q || i.name.toUpperCase().includes(q) || [i.bar1, i.bar2, i.bar3, i.bar4].some(b => b && b.includes(q)));
+  const { key, dir } = state.sort;
+  return [...a].sort((x, y) => { const u = x[key], v = y[key]; return (typeof u === "string" ? u.localeCompare(v, "mk") : (u || 0) - (v || 0)) * dir; });
+}
+function renderItems() {
+  const body = $("#itemsBody"); if (!body) return;
+  const rows = filteredItems();
+  if (!state.items.length) body.innerHTML = `<tr><td colspan="11" class="muted" style="padding:18px">${esc(t("noItemsYet"))}</td></tr>`;
+  else body.innerHTML = rows.map(i => `<tr class="st-${i.st || "synced"}" data-plu="${i.plu}">
+      <td><input type="checkbox" class="selbox" ${state.sel.has(i.plu) ? "checked" : ""}></td>
+      <td class="num">${i.plu}</td><td>${esc(i.name)}${i.err ? ` <span class="bad" title="${esc(i.err)}">⚠</span>` : ""}</td>
+      <td class="num">${fmtMoney(i.price)}</td><td>${esc(taxLabel(i.tax))}</td><td>${i.ptype == 3 ? "✓" : ""}</td>
+      <td class="mono">${esc(i.bar1)}</td><td class="num">${fmtQty(i.stock)}</td><td class="num">${fmtQty(i.sold)}</td><td class="num">${fmtMoney(i.turnover)}</td>
+      <td>${i.st && i.st !== "synced" ? `<span class="pill">${esc(t({ new: "stNew", changed: "stChanged", deleted: "stDeleted" }[i.st]))}</span>` : ""}</td></tr>`).join("");
+  $("#itemsCount").textContent = rows.length === state.items.length ? t("itemsCount", state.items.length) : `${rows.length} / ${state.items.length}`;
+  $("#selCount").textContent = state.sel.size;
+  $("#selAll").checked = rows.length > 0 && rows.every(i => state.sel.has(i.plu));
+  $$("#itemsTable th[data-sort]").forEach(th => th.dataset.arrow = th.dataset.sort === state.sort.key ? (state.sort.dir > 0 ? "▲" : "▼") : "");
+  $$("#itemsTable th[data-sort]").forEach(th => { th.textContent = t(th.dataset.t) + (th.dataset.arrow ? " " + th.dataset.arrow : ""); });
+  updateBadge();
+}
+function renderTop() {
+  const el = $("#topSellers"); if (!el) return;
+  const a = state.items.filter(i => i.turnover > 0).sort((x, y) => y.turnover - x.turnover).slice(0, 10);
+  if (!a.length) { el.textContent = "–"; return; }
+  const max = a[0].turnover, total = state.items.reduce((s, i) => s + (i.turnover || 0), 0);
+  el.innerHTML = `<table><thead><tr><th>${t("name")}</th><th class="num">${t("soldQty")}</th><th class="num">${t("turnover")}</th><th style="width:40%"></th></tr></thead><tbody>` +
+    a.map(i => `<tr><td>${esc(i.name)}</td><td class="num">${fmtQty(i.sold)}</td><td class="num">${fmtMoney(i.turnover)}</td><td><div style="height:10px;border-radius:4px;background:#1f6feb;width:${(i.turnover / max * 100).toFixed(1)}%"></div></td></tr>`).join("") +
+    `</tbody></table><p class="hint">${t("total")}: <b>${fmtMoney(total)}</b> · ${t("since")}</p>`;
+}
+
+/* item dialog */
+let editing = null;
+function nextFreePlu() { const used = new Set(state.items.map(i => i.plu)); let p = 1; while (used.has(p)) p++; return p; }
+function openItem(it) {
+  editing = it || null;
+  const v = it || { plu: nextFreePlu(), name: "", price: "", tax: 1, ptype: +(localStorage.getItem("sy55.lastPtype") || 0), dep: 1, grp: 1, stock: 0, bar1: "", bar2: "", bar3: "", bar4: "" };
+  $("#itemDlgTitle").textContent = it ? `${t("editItem")} · ${it.plu}` : t("newItem");
+  $("#f_plu").value = v.plu; $("#f_name").value = v.name; $("#f_price").value = v.price === "" ? "" : Number(v.price).toFixed(2);
+  $("#f_tax").value = v.tax;
+  const ps = $("#f_ptype"); [...ps.options].filter(o => o.dataset.extra).forEach(o => o.remove());
+  if (![0, 3].includes(+v.ptype)) { const o = new Option(String(v.ptype), v.ptype); o.dataset.extra = 1; ps.add(o); }
+  ps.value = v.ptype; $("#f_dep").value = v.dep; $("#f_grp").value = v.grp; $("#f_stock").value = v.stock;
+  ["1", "2", "3", "4"].forEach(n => $("#f_b" + n).value = v["bar" + n] || "");
+  $("#f_name").maxLength = state.nameLen || 32;
+  $("#f_delete").style.display = it ? "" : "none";
+  $("#itemErr").textContent = ""; updNameLen();
+  $("#itemDlg").showModal(); setTimeout(() => $(it ? "#f_price" : "#f_name").focus(), 30);
+}
+function updNameLen() { $("#nameLen").textContent = `${$("#f_name").value.length}/${state.nameLen || 32}`; }
+function saveItemFromDialog() {
+  const plu = parseInt($("#f_plu").value), name = $("#f_name").value.trim().toUpperCase(), price = parseNum($("#f_price").value);
+  const err = m => { $("#itemErr").textContent = m; return false; };
+  if (!(plu >= 1 && plu <= 100000)) return err(t("errPlu"));
+  if (!name) return err(t("errName"));
+  const badCh = CP1251.unsupported(name); if (badCh.length) return err(t("errChars", badCh.join(" ")));
+  if (!(price >= 0) || price > 9999999) return err(t("errPrice"));
+  const dup = state.items.find(i => i.plu === plu && i !== editing && i.st !== "deleted");
+  if (dup) return err(t("errDupPlu"));
+  const vals = { plu, name, price: Math.round(price * 100) / 100, tax: +$("#f_tax").value, ptype: +$("#f_ptype").value, dep: parseInt($("#f_dep").value) || 1, grp: parseInt($("#f_grp").value) || 1,
+                 stock: parseNum($("#f_stock").value) || 0, bar1: $("#f_b1").value.trim(), bar2: $("#f_b2").value.trim(), bar3: $("#f_b3").value.trim(), bar4: $("#f_b4").value.trim() };
+  localStorage.setItem("sy55.lastPtype", vals.ptype);
+  if (editing) {
+    if (editing.plu !== plu && editing.orig) {
+      // code changed: write under new code, delete the old one
+      editing.origPlu = editing.origPlu || editing.plu;
+    }
+    Object.assign(editing, vals);
+    if (editing.st === "new") {} else if (editing.origPlu && editing.origPlu !== plu) editing.st = "changed"; else { if (editing.st === "deleted") editing.st = "changed"; markChanged(editing); }
+  } else {
+    state.items.push({ ...vals, turnover: 0, sold: 0, st: "new" });
+  }
+  saveItemsLocal(); renderItems(); return true;
+}
+
+/* bulk */
+function selectedItems() { return state.items.filter(i => state.sel.has(i.plu)); }
+function bulkPrice() {
+  const a = selectedItems(); if (!a.length) return;
+  const p = parseNum(prompt(t("pricePrompt", a.length), "10")); if (!isFinite(p) || p === 0) return;
+  const round = confirm(t("rounding"));
+  for (const i of a) { let v = i.price * (1 + p / 100); v = round ? Math.round(v) : Math.round(v * 100) / 100; i.price = Math.max(0, v); if (i.st !== "new") markChanged(i); }
+  saveItemsLocal(); renderItems();
+}
+function vatFromText(s) { s = String(s ?? "").trim().toUpperCase(); const m = { "A": 1, "А": 1, "1": 1, "18": 1, "18%": 1, "B": 2, "Б": 2, "2": 2, "5": 2, "5%": 2, "V": 3, "В": 3, "C": 3, "3": 3, "10": 3, "10%": 3, "G": 4, "Г": 4, "D": 4, "4": 4, "0": 4, "0%": 4 }; return m[s] || 0; }
+function bulkVat() {
+  const a = selectedItems(); if (!a.length) return;
+  const v = vatFromText(prompt(t("vatPrompt", a.length), LANG === "mk" ? "А" : "A")); if (!v) return;
+  for (const i of a) { i.tax = v; if (i.st !== "new") markChanged(i); }
+  saveItemsLocal(); renderItems();
+}
+function bulkDelete() {
+  const a = selectedItems(); if (!a.length || !confirm(t("confirmDelete", a.length))) return;
+  for (const i of a) { if (i.st === "new") state.items.splice(state.items.indexOf(i), 1); else i.st = "deleted"; }
+  state.sel.clear(); saveItemsLocal(); renderItems();
+}
+function undoChanges() {
+  state.items = state.items.filter(i => i.st !== "new");
+  for (const i of state.items) { if (i.orig) Object.assign(i, i.orig); if (i.origPlu) { i.plu = i.origPlu; delete i.origPlu; } i.st = "synced"; delete i.err; }
+  saveItemsLocal(); renderItems();
+}
+
+/* CSV import / export */
+function exportCsv() {
+  const head = ["plu", "name", "price", "vat", "mk_product", "department", "group", "stock", "barcode1", "barcode2", "barcode3", "barcode4", "sold_qty", "turnover"];
+  const q = s => { s = String(s ?? ""); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [...state.items].filter(i => i.st !== "deleted").sort((a, b) => a.plu - b.plu).map(i => [i.plu, i.name, i.price.toFixed(2), ["", "A", "B", "V", "G"][i.tax] || i.tax, i.ptype == 3 ? 1 : 0, i.dep, i.grp, i.stock, i.bar1, i.bar2, i.bar3, i.bar4, i.sold, (i.turnover || 0).toFixed(2)].map(q).join(";"));
+  download(`artikli-${new Date().toISOString().slice(0, 10)}.csv`, "﻿" + [head.join(";"), ...rows].join("\r\n"), "text/csv;charset=utf-8");
+}
+function parseCsv(text) {
+  text = text.replace(/^﻿/, "");
+  const first = text.split(/\r?\n/)[0] || "";
+  const sep = first.includes("\t") ? "\t" : (first.split(";").length >= first.split(",").length ? ";" : ",");
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ""));
+}
+function importCsv(text) {
+  const rows = parseCsv(text); if (!rows.length) return;
+  const H = { plu: /^(plu|code|sifra|šifra|шифра|id)$/i, name: /^(name|ime|име|naziv|назив|artikl|артикл)$/i, price: /^(price|cena|цена)$/i, vat: /^(vat|ddv|ддв|tax|danok|данок)/i,
+              mk: /^(mk|mk_product|macedonian|потекло|makedonski|македонски)/i, dep: /^(dep|department|oddel|оддел|štand|штанд)/i, grp: /^(group|grupa|група)$/i, stock: /^(stock|qty|quantity|zaliha|залиха|kolicina|количина)$/i,
+              bar1: /^(barcode1?|barkod1?|баркод1?)$/i, bar2: /^(barcode2|barkod2|баркод2)$/i, bar3: /^(barcode3|barkod3|баркод3)$/i, bar4: /^(barcode4|barkod4|баркод4)$/i };
+  let idx = { plu: 0, name: 1, price: 2, vat: 3, mk: 4, dep: 5, grp: 6, stock: 7, bar1: 8, bar2: 9, bar3: 10, bar4: 11 };
+  if (!/^\d+$/.test(rows[0][0].trim())) {
+    const hdr = rows.shift().map(s => s.trim()); const m = {};
+    for (const [k, re] of Object.entries(H)) { const i = hdr.findIndex(h => re.test(h)); if (i >= 0) m[k] = i; }
+    if (m.plu !== undefined && m.name !== undefined && m.price !== undefined) idx = m;
+  }
+  let nNew = 0, nCh = 0, nSame = 0, nSkip = 0;
+  for (const r of rows) {
+    const g = k => idx[k] === undefined ? undefined : (r[idx[k]] ?? "").trim();
+    const plu = parseInt(g("plu")), name = (g("name") || "").toUpperCase().slice(0, state.nameLen || 32), price = parseNum(g("price"));
+    if (!(plu >= 1 && plu <= 100000) || !name || !(price >= 0) || CP1251.unsupported(name).length) { nSkip++; continue; }
+    const vals = { name, price: Math.round(price * 100) / 100 };
+    if (g("vat") !== undefined && g("vat") !== "") { const v = vatFromText(g("vat")); if (!v) { nSkip++; continue; } vals.tax = v; }
+    if (g("mk") !== undefined && g("mk") !== "") vals.ptype = /^(1|3|y|yes|da|да|true|x|✓)$/i.test(g("mk")) ? 3 : 0;
+    for (const k of ["dep", "grp"]) if (g(k)) vals[k] = parseInt(g(k)) || 1;
+    if (g("stock")) vals.stock = parseNum(g("stock")) || 0;
+    for (const k of ["bar1", "bar2", "bar3", "bar4"]) if (g(k) !== undefined) vals[k] = g(k) === "0" ? "" : g(k);
+    const ex = state.items.find(i => i.plu === plu);
+    if (ex) {
+      const before = JSON.stringify(snapshot(ex)); Object.assign(ex, vals); if (ex.st === "deleted") ex.st = "changed";
+      if (JSON.stringify(snapshot(ex)) === before) nSame++; else { nCh++; if (ex.st !== "new") markChanged(ex); }
+    } else { state.items.push({ plu, tax: 1, ptype: 0, dep: 1, grp: 1, stock: 0, bar1: "", bar2: "", bar3: "", bar4: "", turnover: 0, sold: 0, ...vals, st: "new" }); nNew++; }
+  }
+  saveItemsLocal(); renderItems();
+  toast(t("imported", nNew, nCh, nSame, nSkip), "ok");
+}
+
+/* ---------------- Reports ---------------- */
+function showReport(title, html) { $("#reportResultCard").style.display = ""; $("#reportResultTitle").textContent = title; $("#reportResult").innerHTML = html; }
+function xzTable(f) {
+  const n = i => parseNum(f[i]) || 0;
+  const cols = [[t("sales"), 2], [t("storno"), 6], [t("mkSales"), 10], [t("mkStorno"), 14]];
+  let html = `<p>${t("zNumber")}: <b>${esc(f[1])}</b></p><table><thead><tr><th>${t("vat")}</th>${cols.map(c => `<th class="num">${c[0]}</th>`).join("")}</tr></thead><tbody>`;
+  TAX.forEach((x, g) => { html += `<tr><td>${taxLabel(x.v)}</td>${cols.map(c => `<td class="num">${fmtMoney(n(c[1] + g))}</td>`).join("")}</tr>`; });
+  html += `<tr><td><b>${t("total")}</b></td>${cols.map(c => `<td class="num"><b>${fmtMoney([0, 1, 2, 3].reduce((s, g) => s + n(c[1] + g), 0))}</b></td>`).join("")}</tr></tbody></table>`;
+  return html;
+}
+async function dailyReport(type) {
+  if (type === "Z" && !confirm(t("confirmZ"))) return;
+  await op(async ecr => {
+    const r = check(await ecr.send(69, type + "\t", { idle: 4000 }));
+    showReport(type === "Z" ? t("zReport") : t("xReport"), xzTable(r.fields));
+    toast(type === "Z" ? t("zDone") : t("xDone"), "ok");
+  });
+}
+async function simpleReport(cmd, text, title) {
+  await op(async ecr => { check(await ecr.send(cmd, text, { idle: 4000 })); toast(t("reportPrinted"), "ok"); log("in", title + ": OK"); });
+}
+const dmy = s => { const [y, m, d] = s.split("-"); return `${d}-${m}-${y.slice(2)}`; };
+
+/* ---------------- Cash ---------------- */
+async function cash(type) {
+  const a = parseNum($("#cashAmount").value);
+  if (!(a > 0)) { toast(t("enterAmount"), "bad"); return; }
+  await op(async ecr => {
+    const r = check(await ecr.send(70, `${type}\t${a.toFixed(2)}\t`));
+    const [, sum, cin, cout] = r.fields;
+    $("#cashState").innerHTML = `<div>${t("cashSum")}</div><div class="big">${fmtMoney(parseNum(sum))}</div><div>${t("cashIn")}</div><div>${fmtMoney(parseNum(cin))}</div><div>${t("cashOut")}</div><div>${fmtMoney(parseNum(cout))}</div>`;
+    $("#cashAmount").value = "";
+    toast(t("cashDone", fmtMoney(parseNum(sum))), "ok");
+  });
+}
+
+/* ---------------- Electronic journal ---------------- */
+async function readDoc(ecr, n) {
+  const s = await ecr.send(125, `0\t${n}\t0\t`, { quiet: true });
+  if (!s.ok) return null;
+  const lines = [];
+  for (let k = 0; k < 2000; k++) {
+    const r = await ecr.send(125, "1\t\t\t", { quiet: true });
+    if (!r.text.startsWith("P")) break;
+    let line = r.text.slice(1); if (line.startsWith("\t")) line = line.slice(1); if (line.endsWith("\t")) line = line.slice(0, -1);
+    lines.push(line);
+  }
+  return lines;
+}
+async function ejByDate() {
+  const f = new Date($("#ejFrom").value), to = new Date($("#ejTo").value), type = +$("#ejType").value;
+  if (isNaN(f) || isNaN(to)) return;
+  state.cancel = false; $("#ejText").textContent = "";
+  await op(async ecr => {
+    showProg("ej", true);
+    const r = await ecr.send(124, `${ddmmyy(f)} ${hhmmss(f)}\t${ddmmyy(to)} ${hhmmss(to)}\t${type}\t`);
+    if (!r.ok) { $("#ejText").textContent = t("ejNone"); return; }
+    const a = parseInt(r.fields[3]), b = parseInt(r.fields[4]);
+    if (!(a > 0 && b >= a)) { $("#ejText").textContent = t("ejNone"); return; }
+    let out = "", cnt = 0;
+    for (let n = a; n <= b && !state.cancel; n++) {
+      setProg("ej", (n - a) / (b - a + 1), t("ejReading", n, n - a + 1, b - a + 1));
+      const lines = await readDoc(ecr, n); if (!lines) continue;
+      if (type === 1) { const i = lines.findIndex(l => /Д\^?Н\^?Е\^?В\^?Е\^?Н|DNEVEN|ДНЕВЕН/i.test(l)); if (i < 0) continue; }
+      out += lines.join("\n") + "\n" + "-".repeat(40) + "\n"; cnt++;
+      $("#ejText").textContent = out;
+    }
+    toast(t("ejDone", cnt), "ok");
+  });
+  showProg("ej", false);
+}
+async function ejByNumber() {
+  const n = parseInt($("#ejDoc").value); if (!(n > 0)) return;
+  await op(async ecr => { const lines = await readDoc(ecr, n); $("#ejText").textContent = lines ? lines.join("\n") : t("ejNone"); });
+}
+
+/* ---------------- Wiring ---------------- */
+function initDates() {
+  const now = new Date(), d0 = new Date(now); d0.setHours(0, 0, 0, 0);
+  const iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString();
+  $("#ejFrom").value = iso(d0).slice(0, 16); $("#ejTo").value = iso(now).slice(0, 16);
+  const m1 = new Date(now.getFullYear(), now.getMonth(), 1);
+  $("#fmFrom").value = iso(m1).slice(0, 10); $("#fmTo").value = iso(now).slice(0, 10);
+}
+function init() {
+  if (!("serial" in navigator)) $("#noSerial").style.display = "";
+  $("#nav").addEventListener("click", e => { const b = e.target.closest("button[data-sec]"); if (!b) return; $$("#nav button").forEach(x => x.classList.toggle("active", x === b)); $$("main section").forEach(s => s.classList.toggle("active", s.id === "sec-" + b.dataset.sec)); });
+  $("#lang").addEventListener("change", e => { LANG = e.target.value; localStorage.setItem("sy55.lang", LANG); applyLang(); });
+  $("#btnConnect").onclick = connectSerial; $("#btnDemo").onclick = connectDemo; $("#btnDisconnect").onclick = disconnect;
+  $("#btnRefresh").onclick = refreshDashboard; $("#btnSyncTime").onclick = syncTime;
+  // items
+  $("#btnReadItems").onclick = readItems; $("#btnWriteItems").onclick = writeItems; $("#btnAddItem").onclick = () => openItem(null);
+  $("#btnCancelItems").onclick = () => state.cancel = true; $("#btnCancelEj").onclick = () => state.cancel = true;
+  $("#itemSearch").addEventListener("input", renderItems);
+  $("#itemsBody").addEventListener("click", e => {
+    const tr = e.target.closest("tr[data-plu]"); if (!tr) return; const plu = +tr.dataset.plu;
+    if (e.target.classList.contains("selbox")) { e.target.checked ? state.sel.add(plu) : state.sel.delete(plu); $("#selCount").textContent = state.sel.size; return; }
+    openItem(state.items.find(i => i.plu === plu));
+  });
+  $("#selAll").addEventListener("change", e => { const rows = filteredItems(); rows.forEach(i => e.target.checked ? state.sel.add(i.plu) : state.sel.delete(i.plu)); renderItems(); });
+  $$("#itemsTable th[data-sort]").forEach(th => th.addEventListener("click", () => { const k = th.dataset.sort; state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : 1 }; renderItems(); }));
+  $("#btnBulkPrice").onclick = bulkPrice; $("#btnBulkVat").onclick = bulkVat; $("#btnBulkDelete").onclick = bulkDelete;
+  $("#btnUndo").onclick = () => { if (pending().length && confirm(t("undoChanges") + "?")) undoChanges(); };
+  $("#btnExport").onclick = exportCsv; $("#btnImport").onclick = () => $("#fileImport").click();
+  $("#fileImport").addEventListener("change", async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { const buf = await f.arrayBuffer(); let txt = new TextDecoder("utf-8", { fatal: true }).decode(buf); importCsv(txt); }
+    catch { try { importCsv(new TextDecoder("windows-1251").decode(await f.arrayBuffer())); } catch (err) { toast(t("importErr", err.message), "bad"); } }
+  });
+  // dialog
+  $("#f_name").addEventListener("input", updNameLen);
+  $("#f_cancel").addEventListener("click", () => $("#itemDlg").close());
+  $("#itemDlg").querySelector("form").addEventListener("submit", e => { e.preventDefault(); if (saveItemFromDialog()) $("#itemDlg").close(); });
+  $("#itemDlg").addEventListener("close", () => { editing = null; });
+  $("#f_save").addEventListener("click", e => { e.preventDefault(); if (saveItemFromDialog()) $("#itemDlg").close(); });
+  $("#f_delete").addEventListener("click", () => { if (editing) { if (editing.st === "new") state.items.splice(state.items.indexOf(editing), 1); else editing.st = "deleted"; saveItemsLocal(); renderItems(); } $("#itemDlg").close(); });
+  // reports
+  $("#btnX").onclick = () => dailyReport("X"); $("#btnZ").onclick = () => dailyReport("Z");
+  $("#btnItemsSales").onclick = () => simpleReport(111, "2\t\t\t", t("itemsSalesRep"));
+  $("#btnItemsQty").onclick = () => simpleReport(111, "3\t\t\t", t("itemsQtyRep"));
+  $("#btnFmDateShort").onclick = () => simpleReport(94, `0\t${dmy($("#fmFrom").value)}\t${dmy($("#fmTo").value)}\t`, t("periodic"));
+  $("#btnFmDateDetail").onclick = () => simpleReport(94, `1\t${dmy($("#fmFrom").value)}\t${dmy($("#fmTo").value)}\t`, t("periodic"));
+  const z4 = v => String(Math.max(1, parseInt(v) || 1)).padStart(4, "0");
+  $("#btnFmNumShort").onclick = () => simpleReport(95, `0\t${z4($("#zFrom").value)}\t${z4($("#zTo").value)}\t`, t("byZ"));
+  $("#btnFmNumDetail").onclick = () => simpleReport(95, `1\t${z4($("#zFrom").value)}\t${z4($("#zTo").value)}\t`, t("byZ"));
+  // cash
+  $("#btnCashIn").onclick = () => cash(0); $("#btnCashOut").onclick = () => cash(1);
+  $("#btnDrawer").onclick = () => op(async ecr => { check(await ecr.send(106, "\t")); toast(t("drawerOpened"), "ok"); });
+  // ej
+  $("#btnEjRead").onclick = ejByDate; $("#btnEjDoc").onclick = ejByNumber;
+  $("#btnEjSave").onclick = () => download(`ej-${new Date().toISOString().slice(0, 10)}.txt`, $("#ejText").textContent.replace(/\n/g, "\r\n"));
+  // log
+  $("#btnLogClear").onclick = () => { $("#log").textContent = ""; logLines.length = 0; };
+  $("#btnLogSave").onclick = () => download(`sy55-log-${Date.now()}.txt`, logLines.join("\r\n"));
+  $("#btnRaw").onclick = () => op(async ecr => { const r = await ecr.send(parseInt($("#rawCmd").value), $("#rawData").value.replace(/\\t/g, "\t")); $("#rawOut").textContent = (r.ok ? "P " : "F ") + r.fields.join(" | ") + "\nstatus: " + hex(r.status); });
+  if ("serial" in navigator) navigator.serial.addEventListener("disconnect", () => { if (state.connected && !state.demo) { toast(t("disconnected"), "bad"); disconnect(); } });
+  window.addEventListener("beforeunload", e => { if (pending().length) { e.preventDefault(); e.returnValue = t("leave"); } });
+  loadItemsLocal(); initDates(); applyLang(); setConn("off"); renderTop();
+}
+init();
+</script>
+</body>
+</html>
